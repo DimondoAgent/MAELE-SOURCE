@@ -22,32 +22,33 @@
             <h2>Добавить новый лот</h2>
             <form method="POST" enctype="multipart/form-data" class="admin-form">
                 {{ gallery_form.hidden_tag() }}
-                
+
                 <div class="form-group">
-                    <label>Бренд</label>
-                    {{ gallery_form.brand(class="form-input") }}
+                    <label for="{{ gallery_form.brand.id }}">Бренд <span class="req">*</span></label>
+                    {{ gallery_form.brand(class="form-input", placeholder="Например: PRADA") }}
                 </div>
 
                 <div class="form-group">
-                    <label>Название модели</label>
-                    {{ gallery_form.title(class="form-input") }}
+                    <label for="{{ gallery_form.title.id }}">Вид товара / модель <span class="req">*</span></label>
+                    {{ gallery_form.title(class="form-input", placeholder="Например: shoes, сумка, куртка") }}
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Цена</label>
-                        {{ gallery_form.price(class="form-input") }}
+                        <label for="{{ gallery_form.size.id }}">Размер</label>
+                        {{ gallery_form.size(class="form-input", placeholder="Например: 37, M, One Size") }}
                     </div>
                     <div class="form-group">
-                        <label>Размер</label>
-                        {{ gallery_form.size(class="form-input") }}
+                        <label for="{{ gallery_form.price.id }}">Стоимость</label>
+                        {{ gallery_form.price(class="form-input", placeholder="Например: 789 €") }}
                     </div>
                 </div>
 
                 <div class="form-group file-upload">
-                    <label class="file-label">
+                    <label for="{{ gallery_form.image.id }}">Фото <span class="req">*</span></label>
+                    <label class="file-label" for="{{ gallery_form.image.id }}">
                         {{ gallery_form.image(class="file-input") }}
-                        <span class="file-custom">Выберите фото...</span>
+                        <span class="file-custom">Выберите фото (jpg, jpeg, png, webp)...</span>
                     </label>
                 </div>
 
@@ -76,7 +77,7 @@
                             <td>
                                 <strong>{{ item.brand }}</strong><br>
                                 {{ item.title }}<br>
-                                <span class="meta-text">{{ item.price }} | {{ item.size }}</span>
+                                <span class="meta-text">Размер: {{ item.size or '—' }} | Цена: {{ item.price or '—' }}</span>
                             </td>
                             <td>
                                 <form action="{{ url_for('toggle_status', work_id=item.id) }}" method="POST">

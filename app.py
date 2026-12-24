@@ -1,5 +1,7 @@
 import os
 import secrets
+from urllib.parse import urlparse
+from translations import TRANSLATIONS, DEFAULT_LANG
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from flask_sqlalchemy import SQLAlchemy
@@ -111,7 +113,8 @@ def load_user(user_id):
 
 
 def get_locale():
-    return session.get('lang', 'ru')
+    lang = session.get('lang', DEFAULT_LANG)
+    return lang if lang in app.config['LANGUAGES'] else DEFAULT_LANG
 
 
 babel.init_app(app, locale_selector=get_locale)
@@ -163,9 +166,46 @@ def profile():
     return render_template('profile.html')
 
 
+@app.route('/lang/<lang>')
+def set_lang(lang):
+    if lang in app.config['LANGUAGES']:
+        session['lang'] = lang
+    next_url = request.args.get('next', '')
+    if next_url.startswith('/') and not next_url.startswith('//') and '\\' not in next_url:
+        return redirect(next_url)
+    ref = request.referrer
+    if ref:
+        parsed = urlparse(ref)
+        if parsed.netloc == request.host and parsed.scheme in ('http', 'https'):
+            target = parsed.path or '/'
+            if target.startswith('/') and not target.startswith('//'):
+                if parsed.query:
+                    target += '?' + parsed.query
+                return redirect(target)
+    return redirect(url_for('index'))
+
+
+@app.template_filter('format_price')
+def format_price(value):
+    if not value:
+        return ''
+    v = str(value).strip()
+    if not v:
+        return ''
+    tokens = ('€', '$', '£', '₽', 'EUR', 'USD', 'GBP', 'RUB', 'CHF')
+    if any(tok in v.upper() for tok in tokens):
+        return v
+    return f"{v} €"
+
+
 @app.context_processor
-def inject_gettext():
-    return dict(_=_)
+def inject_i18n():
+    lang = get_locale()
+    return dict(
+        _=_,
+        current_lang=lang,
+        t=TRANSLATIONS.get(lang, TRANSLATIONS[DEFAULT_LANG]),
+    )
 
 
 # --- АДМИН ПАНЕЛЬ ---

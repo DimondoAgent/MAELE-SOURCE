@@ -1,82 +1,70 @@
 {% extends "base.html" %}
-{% block title %}About Me | MÆLE SOURCE{% endblock %}
+{% block title %}{{ t.profile_title }}{% endblock %}
 
 {% block content %}
-
 <section class="profile-page">
 
     <div class="bg-gradient-glow left"></div>
     <div class="bg-gradient-glow right"></div>
-    
+
     <div class="container">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-        
+
         <div class="profile-intro grid-layout" data-aos="fade-up">
             <div class="text-block">
-                <h2 class="section-label">01 / ABOUT ME</h2>
-                <h1 class="display-title">Hello, I'm Elmira — <br><span class="italic-accent">your personal buyer</span></h1>
+                <h2 class="section-label">{{ t.profile_label_1 }}</h2>
+                <h1 class="display-title">{{ t.profile_heading_1 }}<br><span class="italic-accent">{{ t.profile_heading_2 }}</span></h1>
                 <p class="description">
-                   I'm Europe-based personal buyer sourcing authentic luxury and curated middle to middle-up fashion directly from Italy. With over a year of experience, I work with trusted boutiques, online stores, and outlets.
+                    {{ t.profile_desc_1 }}
                 </p>
                 <span class="separator">✦</span>
                 <p class="description">
-                    Welcome to MÆLE SOURCE — your direct access to Europe’s best shopping.
+                    {{ t.profile_desc_2 }}
                 </p>
-
             </div>
             <div class="image-block">
                 <div class="main-portrait">
-                    <img src="{{ url_for('static', filename='images/ilm.png') }}" alt="Anna Profile">
+                    <img src="{{ url_for('static', filename='images/ilm.png') }}" alt="{{ t.profile_portrait_alt }}">
                 </div>
                 <div class="detail-crop" data-aos="zoom-in" data-aos-delay="200">
-                     <p>PARIS, FRANCE</p>
+                    <p>{{ t.profile_location }}</p>
                 </div>
             </div>
         </div>
 
         <div class="marquee-wrapper">
             <div class="marquee-track scroll-left" style="animation-duration: 60s;">
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
+                {% for _i in range(12) %}
+                    <span class="brand-item">{{ t.marquee_buyer }}</span><span class="separator">✦</span>
+                {% endfor %}
             </div>
         </div>
 
         <div class="why-me-section grid-layout" data-aos="fade-up">
             <div class="text-block">
-                <h2 class="section-label">02 / WHY ME?</h2>
+                <h2 class="section-label">{{ t.profile_label_2 }}</h2>
                 <div class="benefits-list">
                     <div class="benefit-item">
                         <span class="benefit-num">/01</span>
-                        <p>Effortless</p>
+                        <p>{{ t.profile_benefit_1 }}</p>
                     </div>
                     <div class="benefit-item">
                         <span class="benefit-num">/02</span>
-                        <p>Authentic</p>
+                        <p>{{ t.profile_benefit_2 }}</p>
                     </div>
                     <div class="benefit-item">
                         <span class="benefit-num">/03</span>
-                        <p>Without borders</p>
+                        <p>{{ t.profile_benefit_3 }}</p>
                     </div>
                 </div>
             </div>
             <div class="portfolio-preview">
                 <div class="mini-gallery">
                     <div class="gallery-col-big">
-                        <img src="{{ url_for('static', filename='images/herm.jpg') }}" alt="Work 1">
+                        <img src="{{ url_for('static', filename='images/herm.jpg') }}" alt="MÆLE SOURCE 1">
                     </div>
                     <div class="gallery-col-small">
-                        <img src="{{ url_for('static', filename='images/cart.jpg') }}" alt="Work 2">
-                        <img src="{{ url_for('static', filename='images/par.jpg') }}" alt="Work 3">
+                        <img src="{{ url_for('static', filename='images/cart.jpg') }}" alt="MÆLE SOURCE 2">
+                        <img src="{{ url_for('static', filename='images/par.jpg') }}" alt="MÆLE SOURCE 3">
                     </div>
                 </div>
                 <div class="action-btn-wrapper">

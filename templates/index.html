@@ -1,33 +1,33 @@
 {% extends "base.html" %}
-{% block title %}Design & Freedom | MÆLE SOURCE{% endblock %}
+{% block title %}{{ t.index_title }}{% endblock %}
 
 {% block content %}
 <section class="hero-screen">
-    
+
     <div class="hero-visual">
         <img src="{{ url_for('static', filename='images/woman_flowers_2.png') }}" alt="Mæle Muse" class="hero-img">
         <div class="vignette-overlay"></div>
     </div>
 
     <div class="hero-content container">
-        
+
         <div class="hero-title-wrapper" data-aos="fade-up">
-            <span class="small-tag">Independent Style & Uniqueness</span>
+            <span class="small-tag">{{ t.index_tag }}</span>
             <h1 class="main-title">
-                DESIGN <span class="italic-amp">&</span> FREEDOM
+                {{ t.index_main_design }} <span class="italic-amp">&</span> {{ t.index_main_freedom }}
             </h1>
             <p class="hero-subtitle">
-                Where fashion meets the feeling of you.<br>
-                Explore exclusive designer apparel.
+                {{ t.index_subtitle_1 }}<br>
+                {{ t.index_subtitle_2 }}
             </p>
         </div>
 
         <div class="hero-actions-bar" data-aos="fade-in" data-aos-delay="300">
-            
+
             <div class="action-col left">
-                <span class="label">New Season</span>
+                <span class="label">{{ t.index_new_season }}</span>
                 <a href="{{ url_for('gallery') }}" class="action-link">
-                    Discover Collection
+                    {{ t.index_discover }}
                     <span class="line"></span>
                 </a>
             </div>
@@ -37,9 +37,9 @@
             </div>
 
             <div class="action-col right">
-                <span class="label">Appointments</span>
+                <span class="label">{{ t.index_appointments }}</span>
                 <a href="{{ url_for('profile') }}" class="action-link">
-                    Make a Reservation
+                    {{ t.index_reservation }}
                     <span class="line"></span>
                 </a>
             </div>
@@ -53,36 +53,25 @@
         <div class="stats-grid">
             <div class="stat-item">
                 <h3>150+</h3>
-                <p>Designers</p>
+                <p>{{ t.index_stat_designers }}</p>
             </div>
             <div class="stat-item">
                 <h3>500+</h3>
-                <p>Clients</p>
+                <p>{{ t.index_stat_clients }}</p>
             </div>
             <div class="stat-item">
                 <h3>20k+</h3>
-                <p>Masterpieces</p>
+                <p>{{ t.index_stat_items }}</p>
             </div>
         </div>
     </div>
 
-   <div class="marquee-wrapper">
-            <div class="marquee-track scroll-left" style="animation-duration: 60s;">
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <span class="brand-item">personal buyer</span><span class="separator">✦</span>
-                <a href="{{ url_for('profile') }}" target="_blank" class="brand-item">personal buyer</a><span class="separator">✦</span>
-            </div>
+    <div class="marquee-wrapper">
+        <div class="marquee-track scroll-left" style="animation-duration: 60s;">
+            {% for _i in range(13) %}
+                <a href="{{ url_for('profile') }}" class="brand-item">{{ t.marquee_buyer }}</a><span class="separator">✦</span>
+            {% endfor %}
         </div>
-    
+    </div>
 </section>
 {% endblock %}

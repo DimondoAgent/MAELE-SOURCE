@@ -1054,69 +1054,6 @@ img {
     }
 }
 
-/* ======================================= 
-   GOOGLE TRANSLATE CUSTOMIZATION
-======================================= */
-
-/* 1. Скрываем стандартную панель Google и сдвиг тела страницы */
-body {
-    top: 0 !important;
-}
-
-.goog-te-banner-frame.skiptranslate {
-    display: none !important;
-}
-
-.goog-te-gadget-icon {
-    display: none !important;
-}
-
-.goog-te-gadget-simple {
-    background-color: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    font-size: 0 !important; /* Скрываем текст "Powered by..." */
-}
-
-/* Скрываем сам контейнер, но оставляем его в DOM для работы скрипта */
-#google_translate_element {
-    display: none; 
-    visibility: hidden;
-}
-
-/* Прячем тултипы при наведении на текст */
-.goog-text-highlight {
-    background: none !important;
-    box-shadow: none !important;
-}
-
-/* 2. Стили нашего кастомного переключателя */
-.lang-switcher {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    margin-right: 10px; /* Отступ от кнопки Book */
-}
-
-.lang-btn {
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    color: var(--text-grey);
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: 0.3s;
-    background: none;
-    border: none;
-    padding: 0;
-}
-
-.lang-btn:hover,
-.lang-btn.active {
-    color: var(--brand-burgundy); /* Твой акцентный цвет */
-    font-weight: 600;
-}
-
 /* Для мобилки */
 @media (max-width: 768px) {
     /* Исправляем главный заголовок, чтобы он не вылезал за края */
@@ -1154,4 +1091,90 @@ body {
     .action-center {
         display: none; /* Убираем разделительную линию на мобилках */
     }
+}
+/* --- ADMIN FORM LABELS & HINTS FIX --- */
+.admin-container .admin-card {
+    color: #111;
+}
+
+.admin-container .admin-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.admin-container .admin-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.admin-container .admin-form label {
+    display: block !important;
+    color: #111 !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-align: left;
+}
+
+.admin-container .admin-form .file-label {
+    cursor: pointer;
+}
+
+.admin-container .admin-form .req {
+    color: #c0392b;
+}
+
+.admin-container .admin-form .form-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    color: #111 !important;
+    background-color: #fff !important;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.admin-container .admin-form .form-input::placeholder {
+    color: #888 !important;
+    opacity: 1 !important;
+}
+
+.admin-container .admin-form .file-custom {
+    display: block;
+    color: #333;
+    border: 1px dashed #aaa;
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+    background: #fafafa;
+}
+
+.admin-container .meta-text {
+    color: #555;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .admin-container .admin-form .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- GALLERY PRICE & SIZE --- */
+.product-info .price {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.product-info .size {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
 }

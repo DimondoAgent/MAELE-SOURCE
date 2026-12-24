@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Reviews | MÆLE SOURCE{% endblock %}
+{% block title %}{{ t.booking_title }}{% endblock %}
 
 {% block content %}
 <section class="reviews-page">
@@ -8,54 +8,54 @@
 
     <div class="container">
         <div class="reviews-header" data-aos="fade-down">
-            <h1 class="display-title">Client <span class="italic-accent">Stories</span></h1>
-            <p class="subtitle">Words of our clients about us and style</p>
+            <h1 class="display-title">{{ t.booking_heading_1 }} <span class="italic-accent">{{ t.booking_heading_2 }}</span></h1>
+            <p class="subtitle">{{ t.booking_subtitle }}</p>
         </div>
 
         <div class="featured-quote" data-aos="zoom-in">
             <span class="quote-mark"></span>
-                <p>&#8221;MÆLE SOURCE is more than just a buying service. It's a guide to the world of high fashion, where every detail matters&#8221;</p>
-            <span class="quote-author">— VOGUE Editorial Style</span>
+            <p>{{ t.booking_quote }}</p>
+            <span class="quote-author">{{ t.booking_quote_author }}</span>
         </div>
 
         <div class="reviews-grid">
 
             <div class="review-card" data-aos="fade-up">
                 <div class="review-content">
-                    <p>"The Tabi by Margiela arrived in just a week. Perfect packaging and full support. I'm definitely coming to you now!"</p>
+                    <p>{{ t.review_1_text }}</p>
                 </div>
                 <div class="review-footer">
-                    <span class="client-name">Helena</span>
+                    <span class="client-name">{{ t.review_1_name }}</span>
                     <span class="purchase">Maison Margiela</span>
                 </div>
             </div>
 
             <div class="review-card accent" data-aos="fade-up" data-aos-delay="100">
                 <div class="review-content">
-                    <p>"They helped me find a Balenciaga bag that wasn't available in any European boutique. They're true professionals."</p>
+                    <p>{{ t.review_2_text }}</p>
                 </div>
                 <div class="review-footer">
-                    <span class="client-name">Alex</span>
+                    <span class="client-name">{{ t.review_2_name }}</span>
                     <span class="purchase">Balenciaga</span>
                 </div>
             </div>
 
             <div class="review-card" data-aos="fade-up" data-aos-delay="200">
                 <div class="review-content">
-                    <p>"The service was top-notch. Every detail was taken care of, and I felt truly heard. Highly recommend to anyone who values quality."</p>
+                    <p>{{ t.review_3_text }}</p>
                 </div>
                 <div class="review-footer">
-                    <span class="client-name">Mary</span>
+                    <span class="client-name">{{ t.review_3_name }}</span>
                     <span class="purchase">Prada</span>
                 </div>
             </div>
 
             <div class="review-card" data-aos="fade-up" data-aos-delay="300">
                 <div class="review-content">
-                    <p>"Everything is clear, fast, and honest. I've been working with Elmira for two seasons now, and the results are always impeccable."</p>
+                    <p>{{ t.review_4_text }}</p>
                 </div>
                 <div class="review-footer">
-                    <span class="client-name">Dmitrii</span>
+                    <span class="client-name">{{ t.review_4_name }}</span>
                     <span class="purchase">Rick Owens</span>
                 </div>
             </div>
