@@ -8,12 +8,12 @@ services:
     env_file:
       - .env
 
-    ports:
-      - "5001:5001"
-
     volumes:
       - ./data:/app/data
       - ./static/images:/app/static/images
+
+    networks:
+      - web_proxy
 
     command: >
       sh -c "chown -R appuser:appuser /app/data /app/static/images &&
@@ -25,3 +25,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 15s
+
+networks:
+  web_proxy:
+    external: true
