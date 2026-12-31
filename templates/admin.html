@@ -72,7 +72,7 @@
                         {% for item in works %}
                         <tr class="{% if item.is_sold_out %}row-sold{% endif %}">
                             <td>
-                                <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" class="admin-thumb">
+                                <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" class="admin-thumb" loading="lazy" decoding="async">
                             </td>
                             <td>
                                 <strong>{{ item.brand }}</strong><br>

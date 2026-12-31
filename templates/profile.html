@@ -23,7 +23,7 @@
             </div>
             <div class="image-block">
                 <div class="main-portrait">
-                    <img src="{{ url_for('static', filename='images/ilm.png') }}" alt="{{ t.profile_portrait_alt }}">
+                    <img src="{{ url_for('static', filename='images/ilm.webp') }}" alt="{{ t.profile_portrait_alt }}" decoding="async">
                 </div>
                 <div class="detail-crop" data-aos="zoom-in" data-aos-delay="200">
                     <p>{{ t.profile_location }}</p>
@@ -60,11 +60,11 @@
             <div class="portfolio-preview">
                 <div class="mini-gallery">
                     <div class="gallery-col-big">
-                        <img src="{{ url_for('static', filename='images/herm.jpg') }}" alt="MÆLE SOURCE 1">
+                        <img src="{{ url_for('static', filename='images/herm.webp') }}" alt="MÆLE SOURCE 1" loading="lazy" decoding="async">
                     </div>
                     <div class="gallery-col-small">
-                        <img src="{{ url_for('static', filename='images/cart.jpg') }}" alt="MÆLE SOURCE 2">
-                        <img src="{{ url_for('static', filename='images/par.jpg') }}" alt="MÆLE SOURCE 3">
+                        <img src="{{ url_for('static', filename='images/cart.webp') }}" alt="MÆLE SOURCE 2" loading="lazy" decoding="async">
+                        <img src="{{ url_for('static', filename='images/par.webp') }}" alt="MÆLE SOURCE 3" loading="lazy" decoding="async">
                     </div>
                 </div>
                 <div class="action-btn-wrapper">

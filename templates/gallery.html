@@ -20,7 +20,7 @@
                  data-aos-delay="{{ loop.index0 * 100 }}">
 
                 <div class="product-image">
-                    <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.brand }} {{ item.title }}">
+                    <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.brand }} {{ item.title }}" loading="lazy" decoding="async">
                     {% if item.is_sold_out %}
                         <div class="product-badge">{{ t.gallery_sold_out }}</div>
                     {% endif %}

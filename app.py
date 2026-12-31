@@ -1,5 +1,9 @@
 import os
+import mimetypes
+mimetypes.add_type('image/webp', '.webp')
 import secrets
+import uuid
+from werkzeug.middleware.proxy_fix import ProxyFix
 from urllib.parse import urlparse
 from translations import TRANSLATIONS, DEFAULT_LANG
 
@@ -15,6 +19,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_babel import Babel, gettext as _
 from flask_wtf.csrf import CSRFProtect
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 babel = Babel()
 
@@ -24,6 +29,7 @@ DB_NAME = "maele_fashion.db"
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static/images')
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 csrf = CSRFProtect(app)
 
 # SECRET_KEY берётся ТОЛЬКО из переменной окружения
@@ -50,6 +56,20 @@ app.config['SESSION_COOKIE_SECURE'] = os.environ.get('FLASK_ENV') == 'production
 # --- РАЗРЕШЁННЫЕ ТИПЫ ФАЙЛОВ ---
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp'}
 
+Image.MAX_IMAGE_PIXELS = 60_000_000
+
+def save_optimized_webp(stream, dest_path, max_size=1600, quality=82):
+    stream.seek(0)
+    with Image.open(stream) as img:
+        img = ImageOps.exif_transpose(img)
+        has_alpha = img.mode in ('RGBA', 'LA') or (
+            img.mode == 'P' and 'transparency' in img.info
+        )
+        img = img.convert('RGBA' if has_alpha else 'RGB')
+        img.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
+        # Без передачи exif/xmp/gps-данных (GDPR)
+        img.save(dest_path, format='WEBP', quality=quality, method=4)
+
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
@@ -64,12 +84,18 @@ limiter = Limiter(
 
 # --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
 
-def allowed_file(filename):
-    """Проверяет что файл имеет разрешённое расширение изображения."""
-    return (
-        '.' in filename and
-        filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-    )
+def detect_image_ext(stream):
+    """Проверяет сигнатуру (magic bytes) JPEG/PNG/WebP и возвращает каноническое расширение."""
+    pos = stream.tell()
+    header = stream.read(16)
+    stream.seek(pos)
+    if header.startswith(b'\xff\xd8\xff'):
+        return 'jpg'
+    if header.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if len(header) >= 12 and header[:4] == b'RIFF' and header[8:12] == b'WEBP':
+        return 'webp'
+    return None
 
 
 # --- SECURITY HEADERS ---
@@ -166,6 +192,11 @@ def profile():
     return render_template('profile.html')
 
 
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
+
 @app.route('/lang/<lang>')
 def set_lang(lang):
     if lang in app.config['LANGUAGES']:
@@ -216,17 +247,23 @@ def admin():
     gallery_form = GalleryForm()
     if gallery_form.validate_on_submit():
         file = gallery_form.image.data
-        filename = secure_filename(file.filename)
+        raw_ext = os.path.splitext(file.filename or '')[1].lstrip('.').lower()
+        real_ext = detect_image_ext(file.stream)
 
-        # Проверка расширения — только изображения
-        if not allowed_file(filename):
+        if raw_ext not in ALLOWED_EXTENSIONS or real_ext is None:
             flash("Разрешены только изображения: jpg, jpeg, png, webp", "error")
             return redirect(url_for('admin'))
 
-        if not os.path.exists(app.config['UPLOAD_FOLDER']):
-            os.makedirs(app.config['UPLOAD_FOLDER'])
-
-        file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+        filename = f"{uuid.uuid4().hex}.webp"
+        save_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        try:
+            save_optimized_webp(file.stream, save_path)
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
+            if os.path.exists(save_path):
+                os.remove(save_path)
+            flash("Не удалось обработать изображение. Попробуйте другой файл (JPG, PNG, WebP).", "error")
+            return redirect(url_for('admin'))
         new_item = Gallery(
             brand=gallery_form.brand.data,
             title=gallery_form.title.data,
@@ -259,7 +296,7 @@ def delete_work(work_id):
     item = db.session.get(Gallery, work_id)
     if item:
         try:
-            os.remove(os.path.join(app.config['UPLOAD_FOLDER'], item.image_filename))
+            os.remove(os.path.join(app.config['UPLOAD_FOLDER'], os.path.basename(item.image_filename)))
         except Exception:
             pass
         db.session.delete(item)

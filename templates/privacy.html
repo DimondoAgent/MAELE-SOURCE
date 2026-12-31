@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{% if current_lang == 'ru' %}Политика конфиденциальности и Cookie — MÆLE SOURCE{% else %}Privacy & Cookie Policy — MÆLE SOURCE{% endif %}{% endblock %}
+
+{% block head %}
+<style>
+    .privacy-page {
+        padding: 140px 0 80px;
+        min-height: 80vh;
+    }
+    .privacy-wrap {
+        max-width: 780px;
+        margin: 0 auto;
+    }
+    .privacy-wrap h1 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 400;
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 12px;
+        color: #ffffff;
+    }
+    .privacy-updated {
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #888888;
+        margin-bottom: 40px;
+    }
+    .privacy-block {
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .privacy-block:last-child {
+        border-bottom: none;
+    }
+    .privacy-block h2 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 400;
+        font-size: 1.35rem;
+        color: #ffffff;
+        margin-bottom: 12px;
+    }
+    .privacy-block p,
+    .privacy-block li {
+        font-family: 'Manrope', sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: #cccccc;
+    }
+    .privacy-block ul {
+        margin: 10px 0 0 18px;
+    }
+    .privacy-block a {
+        color: #ffffff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="privacy-page">
+    <div class="container">
+        <div class="privacy-wrap">
+            {% if current_lang == 'ru' %}
+            <h1>Политика конфиденциальности и Cookie</h1>
+            <p class="privacy-updated">MÆLE SOURCE · Информация в соответствии со ст. 13 Регламента ЕС 2016/679 (GDPR)</p>
+
+            <div class="privacy-block">
+                <h2>1. Общие положения</h2>
+                <p>Сайт <strong>maelesource.it</strong> носит информационный характер. Мы не собираем персональные данные через формы на сайте, не используем рекламные пиксели, системы веб-аналитики и сторонние трекеры.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>2. Файлы cookie и локальное хранилище</h2>
+                <p>На сайте применяются исключительно строго необходимые технические cookie, без которых невозможна корректная работа сервиса (согласие на них не требуется согласно Директиве ePrivacy и рекомендациям Garante per la protezione dei dati personali):</p>
+                <ul>
+                    <li><strong>session</strong> — сохраняет выбранный язык интерфейса (RU / EN).</li>
+                    <li><strong>Защитные cookie Cloudflare</strong> — используются для защиты сайта от DDoS-атак и вредоносных ботов.</li>
+                    <li><strong>localStorage браузера</strong> — сохраняет отметку о том, что вы ознакомились с уведомлением о cookie.</li>
+                </ul>
+                <p>Шрифты и скрипты интерфейса размещены непосредственно на нашем сервере и не передают данные сторонним CDN.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>3. Технические данные и инфраструктура</h2>
+                <p>Трафик сайта проходит через защитный прокси-сервер <strong>Cloudflare, Inc.</strong> для обеспечения шифрования HTTPS и сетевой безопасности. В рамках этого процесса IP-адрес и технические заголовки запроса могут кратковременно обрабатываться в журналах безопасности на основании законного интереса (ст. 6(1)(f) GDPR).</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>4. Внешние ссылки и мессенджеры</h2>
+                <p>Сайт содержит ссылки на внешние ресурсы (Telegram и официальные сайты брендов). При переходе по таким ссылкам обработка данных регулируется политикой конфиденциальности соответствующей платформы.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>5. Права пользователя и контакты</h2>
+                <p>В соответствии со ст. 15–22 GDPR вы имеете право запросить доступ к своим данным, их исправление или удаление, а также подать жалобу в надзорный орган (в Италии — <em>Garante per la protezione dei dati personali</em>). По вопросам конфиденциальности вы можете связаться через Telegram: <a href="https://t.me/elmirasulova" target="_blank" rel="noopener noreferrer">@elmirasulova</a>.</p>
+            </div>
+            {% else %}
+            <h1>Privacy &amp; Cookie Policy</h1>
+            <p class="privacy-updated">MÆLE SOURCE · Information pursuant to Art. 13 of EU Regulation 2016/679 (GDPR)</p>
+
+            <div class="privacy-block">
+                <h2>1. Overview</h2>
+                <p><strong>maelesource.it</strong> is an informational showcase website. We do not collect personal data through on-site forms, nor do we use analytics tools, advertising pixels, or third-party profiling trackers.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>2. Cookies &amp; Local Storage</h2>
+                <p>This website uses strictly necessary technical cookies only, which do not require prior consent under the ePrivacy Directive and Italian DPA (Garante) guidelines:</p>
+                <ul>
+                    <li><strong>session</strong> — stores your selected interface language (EN / RU).</li>
+                    <li><strong>Cloudflare security cookies</strong> — used strictly for DDoS mitigation and bot protection.</li>
+                    <li><strong>Browser localStorage</strong> — remembers that you dismissed the cookie information bar.</li>
+                </ul>
+                <p>All fonts and interface scripts are self-hosted on our server, so no third-party CDN tracking occurs when loading pages.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>3. Technical Data &amp; Security Infrastructure</h2>
+                <p>Traffic to this website is routed through <strong>Cloudflare, Inc.</strong> to provide HTTPS encryption and security filtering. During normal operation, IP addresses and standard HTTP request headers may be briefly processed in security logs based on legitimate interest (Art. 6(1)(f) GDPR).</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>4. External Links</h2>
+                <p>This website contains links to external platforms (such as Telegram and official luxury brand websites). Once you leave our site, data processing is governed by the privacy policy of the respective third party.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h2>5. Your Rights &amp; Contact</h2>
+                <p>Under Articles 15–22 of the GDPR, you have the right to request access, rectification, or erasure of personal data, as well as the right to lodge a complaint with a supervisory authority (in Italy, the <em>Garante per la protezione dei dati personali</em>). For privacy inquiries, please reach out via Telegram: <a href="https://t.me/elmirasulova" target="_blank" rel="noopener noreferrer">@elmirasulova</a>.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

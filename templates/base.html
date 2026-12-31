@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
     <title>{% block title %}MÆLE SOURCE{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/aos/aos.css') }}">
     {% block head %}{% endblock %}
 
     <style>
@@ -58,6 +56,89 @@
         .lang-pill:hover:not(.active) {
             color: #ffffff;
         }
+        .site-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 28px 0;
+            margin-top: 64px;
+        }
+        .site-footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.8px;
+            color: #777777;
+        }
+        .site-footer a {
+            color: #aaaaaa;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .site-footer a:hover {
+            color: #ffffff;
+        }
+        .cookie-notice {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            width: calc(100% - 32px);
+            max-width: 680px;
+            padding: 12px 18px;
+            background: rgba(12, 12, 12, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: #d4d4d4;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        }
+        .cookie-notice.visible {
+            display: flex;
+        }
+        .cookie-notice a {
+            color: #ffffff;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .cookie-notice-btn {
+            flex-shrink: 0;
+            background: #ffffff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 20px;
+            padding: 7px 16px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        .cookie-notice-btn:hover {
+            opacity: 0.85;
+        }
+        @media (max-width: 600px) {
+            .cookie-notice {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .cookie-notice-btn {
+                align-self: flex-end;
+            }
+        }
     </style>
 </head>
 <body class="notranslate">
@@ -96,7 +177,27 @@
         {% block content %}{% endblock %}
     </main>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <footer class="site-footer">
+        <div class="container site-footer-inner">
+            <span>© MÆLE SOURCE</span>
+            <a href="{{ url_for('privacy') }}">{% if current_lang == 'ru' %}Политика конфиденциальности и Cookie{% else %}Privacy &amp; Cookie Policy{% endif %}</a>
+        </div>
+    </footer>
+
+    <div class="cookie-notice" id="cookieNotice" role="region" aria-label="Cookie notice">
+        <span>
+            {% if current_lang == 'ru' %}
+            Мы используем только технические cookie (язык и защита). Без рекламы и трекеров.
+            <a href="{{ url_for('privacy') }}">Подробнее</a>
+            {% else %}
+            We use strictly necessary technical cookies only (language &amp; security). No ads or tracking.
+            <a href="{{ url_for('privacy') }}">Learn more</a>
+            {% endif %}
+        </span>
+        <button type="button" class="cookie-notice-btn" id="cookieNoticeOk">{% if current_lang == 'ru' %}Понятно{% else %}OK{% endif %}</button>
+    </div>
+
+    <script src="{{ url_for('static', filename='vendor/aos/aos.js') }}"></script>
     <script>
         AOS.init({ duration: 600, once: true });
     </script>
@@ -140,6 +241,19 @@
                     navLinks.classList.remove('active');
                     document.body.classList.remove('no-scroll');
                 });
+            });
+        })();
+        // Уведомление о технических cookie
+        (function () {
+            const box = document.getElementById('cookieNotice');
+            const btn = document.getElementById('cookieNoticeOk');
+            if (!box || !btn) return;
+            let dismissed = false;
+            try { dismissed = localStorage.getItem('maele_cookie_notice_v1') === '1'; } catch (e) {}
+            if (!dismissed) box.classList.add('visible');
+            btn.addEventListener('click', () => {
+                box.classList.remove('visible');
+                try { localStorage.setItem('maele_cookie_notice_v1', '1'); } catch (e) {}
             });
         })();
     </script>
