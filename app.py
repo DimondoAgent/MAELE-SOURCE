@@ -109,6 +109,41 @@ def set_security_headers(response):
     return response
 
 
+# --- ТРЕКЕР ПЕРЕХОДОВ В TELEGRAM ---
+import hashlib
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import event, func
+from sqlalchemy.engine import Engine
+
+try:
+    from zoneinfo import ZoneInfo
+    LOCAL_TZ = ZoneInfo('Europe/Rome')
+except Exception:
+    LOCAL_TZ = timezone(timedelta(hours=1))
+
+TELEGRAM_USERNAME = os.environ.get('TELEGRAM_USERNAME', 'elmirasulova').lstrip('@')
+ALLOWED_TG_SOURCES = {'profile', 'privacy', 'gallery', 'index', 'booking', 'services', 'footer', 'direct'}
+BOT_UA_MARKERS = (
+    'bot', 'spider', 'crawl', 'curl', 'wget', 'python-requests', 'httpx', 'aiohttp',
+    'l9scan', 'leakix', 'headless', 'lighthouse', 'preview', 'slurp', 'monitor',
+    'uptime', 'facebookexternalhit', 'go-http-client', 'axios', 'node-fetch',
+    'java/', 'ruby', 'perl', 'php/', 'libwww', 'scanner', 'zgrab', 'masscan',
+)
+
+
+@event.listens_for(Engine, 'connect')
+def _set_sqlite_pragma(dbapi_connection, connection_record):
+    if isinstance(dbapi_connection, sqlite3.Connection):
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute('PRAGMA journal_mode=WAL;')
+        except sqlite3.OperationalError:
+            pass
+        cursor.execute('PRAGMA busy_timeout=5000;')
+        cursor.close()
+
+
 # --- МОДЕЛИ БАЗЫ ДАННЫХ ---
 
 class Gallery(db.Model):
@@ -119,6 +154,118 @@ class Gallery(db.Model):
     size = db.Column(db.String(50), nullable=True)
     image_filename = db.Column(db.String(100), nullable=False)
     is_sold_out = db.Column(db.Boolean, default=False)
+
+
+class TelegramClick(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        index=True,
+        nullable=False,
+    )
+    source = db.Column(db.String(40), nullable=False, default='direct', index=True)
+    item_id = db.Column(db.Integer, nullable=True, index=True)
+    item_label = db.Column(db.String(140), nullable=True)
+    country = db.Column(db.String(8), nullable=True)
+    device = db.Column(db.String(16), nullable=True)
+    lang = db.Column(db.String(10), nullable=True)
+    visitor_hash = db.Column(db.String(32), nullable=False, index=True)
+
+
+def _is_bot_request(req):
+    if req.method != 'GET':
+        return True
+    purpose = (req.headers.get('Purpose') or '').lower()
+    sec_purpose = (req.headers.get('Sec-Purpose') or '').lower()
+    if any(k in purpose or k in sec_purpose for k in ('prefetch', 'prerender')):
+        return True
+    ua = (req.headers.get('User-Agent') or '').strip().lower()
+    if not ua:
+        return True
+    return any(marker in ua for marker in BOT_UA_MARKERS)
+
+
+def _make_daily_visitor_hash(req, now_local):
+    ip = req.remote_addr or ''
+    ua = req.headers.get('User-Agent') or ''
+    day_key = now_local.strftime('%Y-%m-%d')
+    raw = f"{app.config['SECRET_KEY']}:{day_key}:{ip}:{ua}".encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()[:24]
+
+
+def _local_start_utc(days_ago=0):
+    now_local = datetime.now(LOCAL_TZ)
+    start_local = now_local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_ago)
+    return start_local.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _build_telegram_stats(recent_limit=20):
+    today_utc = _local_start_utc(0)
+    d7_utc = _local_start_utc(6)
+    d30_utc = _local_start_utc(29)
+
+    def period_counts(since_dt=None):
+        q = db.session.query(
+            func.count(TelegramClick.id),
+            func.count(func.distinct(TelegramClick.visitor_hash)),
+        )
+        if since_dt is not None:
+            q = q.filter(TelegramClick.created_at >= since_dt)
+        total, uniq = q.one()
+        return {'clicks': total or 0, 'unique': uniq or 0}
+
+    source_rows = (
+        db.session.query(
+            TelegramClick.source,
+            func.count(TelegramClick.id).label('clicks'),
+            func.count(func.distinct(TelegramClick.visitor_hash)).label('uniq'),
+        )
+        .filter(TelegramClick.created_at >= d30_utc)
+        .group_by(TelegramClick.source)
+        .order_by(func.count(TelegramClick.id).desc())
+        .all()
+    )
+
+    item_rows = (
+        db.session.query(
+            TelegramClick.item_label,
+            func.count(TelegramClick.id).label('clicks'),
+        )
+        .filter(TelegramClick.created_at >= d30_utc, TelegramClick.item_label.isnot(None))
+        .group_by(TelegramClick.item_label)
+        .order_by(func.count(TelegramClick.id).desc())
+        .limit(10)
+        .all()
+    )
+
+    recent_raw = (
+        TelegramClick.query
+        .order_by(TelegramClick.created_at.desc(), TelegramClick.id.desc())
+        .limit(recent_limit)
+        .all()
+    )
+    recent = []
+    for row in recent_raw:
+        local_dt = row.created_at.replace(tzinfo=timezone.utc).astimezone(LOCAL_TZ)
+        recent.append({
+            'time': local_dt.strftime('%d.%m %H:%M'),
+            'source': row.source,
+            'item_label': row.item_label,
+            'country': row.country or '—',
+            'device': row.device or '—',
+            'lang': (row.lang or '—').upper(),
+        })
+
+    return {
+        'today': period_counts(today_utc),
+        'week': period_counts(d7_utc),
+        'month': period_counts(d30_utc),
+        'total': period_counts(None),
+        'sources': [{'source': s, 'clicks': c, 'unique': u} for s, c, u in source_rows],
+        'top_items': [{'label': lbl, 'clicks': c} for lbl, c in item_rows],
+        'recent': recent,
+    }
 
 
 class Admin(UserMixin, db.Model):
@@ -277,7 +424,8 @@ def admin():
         return redirect(url_for('admin'))
 
     all_works = Gallery.query.order_by(Gallery.id.desc()).all()
-    return render_template('admin.html', gallery_form=gallery_form, works=all_works)
+    tg_stats = _build_telegram_stats()
+    return render_template('admin.html', gallery_form=gallery_form, works=all_works, tg_stats=tg_stats)
 
 
 @app.route('/admin/toggle_status/<int:work_id>', methods=['POST'])
@@ -301,6 +449,70 @@ def delete_work(work_id):
             pass
         db.session.delete(item)
         db.session.commit()
+    return redirect(url_for('admin'))
+
+
+@app.route('/go/telegram', methods=['GET'])
+@limiter.limit("30 per minute")
+def go_telegram():
+    src = (request.args.get('src') or 'direct').strip().lower()
+    if src not in ALLOWED_TG_SOURCES:
+        src = 'other'
+
+    item_id = request.args.get('item', type=int)
+    item = db.session.get(Gallery, item_id) if (item_id and item_id > 0) else None
+    item_label = f"{item.brand} — {item.title}"[:140] if item else None
+
+    lang = get_locale()
+    target_url = f"https://t.me/{TELEGRAM_USERNAME}"
+
+    if not _is_bot_request(request):
+        try:
+            now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+            now_local = now_utc.replace(tzinfo=timezone.utc).astimezone(LOCAL_TZ)
+            visitor_hash = _make_daily_visitor_hash(request, now_local)
+
+            recent_dup = (
+                TelegramClick.query
+                .filter(
+                    TelegramClick.visitor_hash == visitor_hash,
+                    TelegramClick.source == src,
+                    TelegramClick.item_id == (item.id if item else None),
+                    TelegramClick.created_at >= (now_utc - timedelta(seconds=10)),
+                )
+                .first()
+            )
+            if recent_dup is None:
+                ua_lower = (request.headers.get('User-Agent') or '').lower()
+                device = 'Mobile' if any(k in ua_lower for k in ('iphone', 'android', 'mobile', 'ipad', 'ipod')) else 'Desktop'
+                raw_country = (request.headers.get('CF-IPCountry') or '').strip().upper()[:2]
+                country = raw_country if raw_country and raw_country != 'XX' else None
+                db.session.add(TelegramClick(
+                    created_at=now_utc,
+                    source=src,
+                    item_id=item.id if item else None,
+                    item_label=item_label,
+                    country=country,
+                    device=device,
+                    lang=lang,
+                    visitor_hash=visitor_hash,
+                ))
+                db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+    resp = redirect(target_url, code=302)
+    resp.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return resp
+
+
+@app.route('/admin/telegram/reset', methods=['POST'])
+@login_required
+def reset_telegram_stats():
+    TelegramClick.query.delete()
+    db.session.commit()
+    flash("Статистика переходов в Telegram очищена.", "info")
     return redirect(url_for('admin'))
 
 

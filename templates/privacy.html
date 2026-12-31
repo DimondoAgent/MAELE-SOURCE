@@ -94,7 +94,7 @@
 
             <div class="privacy-block">
                 <h2>5. Права пользователя и контакты</h2>
-                <p>В соответствии со ст. 15–22 GDPR вы имеете право запросить доступ к своим данным, их исправление или удаление, а также подать жалобу в надзорный орган (в Италии — <em>Garante per la protezione dei dati personali</em>). По вопросам конфиденциальности вы можете связаться через Telegram: <a href="https://t.me/elmirasulova" target="_blank" rel="noopener noreferrer">@elmirasulova</a>.</p>
+                <p>В соответствии со ст. 15–22 GDPR вы имеете право запросить доступ к своим данным, их исправление или удаление, а также подать жалобу в надзорный орган (в Италии — <em>Garante per la protezione dei dati personali</em>). По вопросам конфиденциальности вы можете связаться через Telegram: <a href="{{ url_for('go_telegram', src='privacy') }}" target="_blank" rel="nofollow noopener noreferrer">@elmirasulova</a>.</p>
             </div>
             {% else %}
             <h1>Privacy &amp; Cookie Policy</h1>
@@ -128,7 +128,7 @@
 
             <div class="privacy-block">
                 <h2>5. Your Rights &amp; Contact</h2>
-                <p>Under Articles 15–22 of the GDPR, you have the right to request access, rectification, or erasure of personal data, as well as the right to lodge a complaint with a supervisory authority (in Italy, the <em>Garante per la protezione dei dati personali</em>). For privacy inquiries, please reach out via Telegram: <a href="https://t.me/elmirasulova" target="_blank" rel="noopener noreferrer">@elmirasulova</a>.</p>
+                <p>Under Articles 15–22 of the GDPR, you have the right to request access, rectification, or erasure of personal data, as well as the right to lodge a complaint with a supervisory authority (in Italy, the <em>Garante per la protezione dei dati personali</em>). For privacy inquiries, please reach out via Telegram: <a href="{{ url_for('go_telegram', src='privacy') }}" target="_blank" rel="nofollow noopener noreferrer">@elmirasulova</a>.</p>
             </div>
             {% endif %}
         </div>

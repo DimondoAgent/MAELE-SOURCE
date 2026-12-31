@@ -17,6 +17,121 @@
       {% endif %}
     {% endwith %}
 
+    <style>
+        .tg-tracker { margin-bottom: 24px; }
+        .tg-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .tg-header h2 { margin: 0; }
+        .tg-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .tg-kpi { border: 1px solid rgba(128, 128, 128, 0.25); border-radius: 8px; padding: 12px 14px; background: rgba(128, 128, 128, 0.05); }
+        .tg-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+        .tg-kpi-val { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 4px 0 2px; }
+        .tg-kpi-sub { font-size: 12px; opacity: 0.75; }
+        .tg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .tg-chip { border: 1px solid rgba(128, 128, 128, 0.25); border-radius: 999px; padding: 4px 10px; font-size: 12px; background: rgba(128, 128, 128, 0.05); }
+        .tg-reset-btn { background: transparent; border: 1px solid rgba(128, 128, 128, 0.35); color: inherit; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+        .tg-reset-btn:hover { opacity: 0.8; }
+        .tg-details summary { cursor: pointer; font-size: 13px; margin: 8px 0 10px; opacity: 0.85; }
+        .tg-note { font-size: 12px; opacity: 0.65; margin: 10px 0 0; }
+    </style>
+
+    {% set src_labels = {
+        'profile': 'Профиль (@elmirasulova)',
+        'privacy': 'Privacy Policy',
+        'gallery': 'Галерея',
+        'index': 'Главная',
+        'booking': 'Запись',
+        'services': 'Услуги',
+        'footer': 'Футер',
+        'direct': 'Прямой переход',
+        'other': 'Другое'
+    } %}
+
+    <div class="admin-card tg-tracker">
+        <div class="tg-header">
+            <h2>Переходы в Telegram</h2>
+            <form action="{{ url_for('reset_telegram_stats') }}" method="POST" onsubmit="return confirm('Очистить всю статистику переходов в Telegram?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="tg-reset-btn">Сбросить</button>
+            </form>
+        </div>
+
+        <div class="tg-kpi-grid">
+            <div class="tg-kpi">
+                <div class="tg-kpi-label">Сегодня</div>
+                <div class="tg-kpi-val">{{ tg_stats.today.unique }}</div>
+                <div class="tg-kpi-sub">уник. · {{ tg_stats.today.clicks }} клик.</div>
+            </div>
+            <div class="tg-kpi">
+                <div class="tg-kpi-label">7 дней</div>
+                <div class="tg-kpi-val">{{ tg_stats.week.unique }}</div>
+                <div class="tg-kpi-sub">чел.-дн. · {{ tg_stats.week.clicks }} клик.</div>
+            </div>
+            <div class="tg-kpi">
+                <div class="tg-kpi-label">30 дней</div>
+                <div class="tg-kpi-val">{{ tg_stats.month.unique }}</div>
+                <div class="tg-kpi-sub">чел.-дн. · {{ tg_stats.month.clicks }} клик.</div>
+            </div>
+            <div class="tg-kpi">
+                <div class="tg-kpi-label">За всё время</div>
+                <div class="tg-kpi-val">{{ tg_stats.total.unique }}</div>
+                <div class="tg-kpi-sub">чел.-дн. · {{ tg_stats.total.clicks }} клик.</div>
+            </div>
+        </div>
+
+        {% if tg_stats.sources %}
+        <div class="tg-chips">
+            {% for s in tg_stats.sources %}
+                <span class="tg-chip">{{ src_labels.get(s.source, s.source) }}: <strong>{{ s.clicks }}</strong> ({{ s.unique }} уник.)</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if tg_stats.top_items %}
+        <div class="tg-chips">
+            {% for it in tg_stats.top_items %}
+                <span class="tg-chip">Товар «{{ it.label }}»: <strong>{{ it.clicks }}</strong></span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if tg_stats.recent %}
+        <details class="tg-details" open>
+            <summary>Последние переходы ({{ tg_stats.recent|length }})</summary>
+            <div class="product-table-wrapper">
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Время (Италия)</th>
+                            <th>Откуда</th>
+                            <th>Страна</th>
+                            <th>Устройство</th>
+                            <th>Язык</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in tg_stats.recent %}
+                        <tr>
+                            <td>{{ r.time }}</td>
+                            <td>
+                                {{ src_labels.get(r.source, r.source) }}
+                                {% if r.item_label %}<br><span class="meta-text">{{ r.item_label }}</span>{% endif %}
+                            </td>
+                            <td>{{ r.country }}</td>
+                            <td>{{ r.device }}</td>
+                            <td>{{ r.lang }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        {% else %}
+        <p class="meta-text">Переходов пока нет.</p>
+        {% endif %}
+
+        <p class="tg-note">Считаются только реальные GET-клики (боты, сканеры, превью и двойные клики за 10 сек отсеиваются). IP-адреса не сохраняются — используется суточный хеш.</p>
+    </div>
+
     <div class="admin-grid">
         <div class="admin-card add-product-card">
             <h2>Добавить новый лот</h2>
